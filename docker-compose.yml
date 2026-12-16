@@ -1,0 +1,43 @@
+# 로컬과 JCloud 가 같은 파일을 쓴다.
+#   docker compose up -d --build
+#   docker compose exec api python -m scripts.init_db     # 테이블 + 예시 데이터
+# 브라우저는 web(nginx) 한 곳으로만 접속한다. 화면은 / , API 는 /api/ 아래로 프록시된다.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: zerotimeline
+      POSTGRES_USER: zerotimeline
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 를 .env 에 설정하세요}
+      TZ: Asia/Seoul
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zerotimeline -d zerotimeline"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://zerotimeline:${POSTGRES_PASSWORD}@db:5432/zerotimeline
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY 를 .env 에 설정하세요}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-720}
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-80}:80"
+    depends_on:
+      - api
+
+volumes:
+  db_data:
