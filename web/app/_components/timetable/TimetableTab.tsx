@@ -20,33 +20,8 @@ import TimetableGrid from './TimetableGrid';
 import CatalogSearch from './CatalogSearch';
 import AddClassModal from './AddClassModal';
 
-const SEMESTER_LABELS: Record<string, string> = {
-  '1': '1학기',
-  'summer': '여름학기',
-  '2': '2학기',
-  'winter': '겨울학기',
-};
-
-function getSemesterOptions(): { value: string; label: string }[] {
-  const now = new Date();
-  const year = now.getFullYear();
-  const keys = ['1', 'summer', '2', 'winter'];
-  return keys.map((key) => ({
-    value: `${year}-${key}`,
-    label: `${year} ${SEMESTER_LABELS[key]}`,
-  }));
-}
-
-function getCurrentSemester(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth() + 1;
-  // Mar-Jun = 1학기, Jul-Aug = 여름학기, Sep-Dec = 2학기, Jan-Feb = 겨울학기
-  if (month >= 2 && month <= 6) return `${year}-1`;
-  if (month == 7) return `${year}-summer`;
-  if (month >= 8 && month <= 12) return `${year}-2`;
-  return `${year}-winter`;
-}
+// [zero-timeline] 학기 계산은 서버와 같은 기준으로 맞췄다 (_lib/utils/semester.ts)
+import { getCurrentSemester, getSemesterOptions } from '@/_lib/utils/semester';
 
 export default function TimetableTab() {
   const queryClient = useQueryClient();

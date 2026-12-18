@@ -44,6 +44,10 @@ def day(offset: int) -> str:
     return (get_kst_now() + timedelta(days=offset)).strftime("%Y-%m-%d")
 
 
+# 채점이 늦어져도 모집중 예시가 만료되지 않도록 한 달 뒤 날짜도 후보에 넣는다
+LATER_DAYS = [day(30), day(31)]
+
+
 def at(offset: int, hhmm: str) -> datetime:
     return datetime.strptime(f"{day(offset)} {hhmm}", "%Y-%m-%d %H:%M")
 
@@ -93,7 +97,7 @@ def seed(db) -> None:
 
     # 1) 모집중인 동아리 일정 — 확정 시연용 (회장·운영진이 확정 가능, 멤버는 불가)
     add_event(
-        "demo-team-open", "12월 정기 회의", staff, "active", [day(2), day(3)], team.id,
+        "demo-team-open", "12월 정기 회의", staff, "active", [day(2), day(3), *LATER_DAYS], team.id,
         participants=[
             (captain, [at(2, "09:00"), at(2, "09:30"), at(2, "10:00")]),
             (vice, [at(2, "13:00"), at(2, "13:30")]),
@@ -104,7 +108,7 @@ def seed(db) -> None:
 
     # 2) 모집중인 개인 일정 — 참여·입력 시연용
     add_event(
-        "demo-open", "기말 스터디", member, "active", [day(1), day(2), day(4)],
+        "demo-open", "기말 스터디", member, "active", [day(1), day(2), day(4), *LATER_DAYS],
         participants=[(member, [at(1, "10:00"), at(1, "10:30")]), (guest, None)],
     )
 
